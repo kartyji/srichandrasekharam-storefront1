@@ -71,6 +71,7 @@ The book detail dialog includes a **Wish to download and Read** request form. Re
 3. In **Workers & Pages → your Pages project → Settings → Variables and Secrets**, add:
    - `RESEND_API_KEY` as a secret.
    - `BOOK_REQUEST_FROM` as a variable containing the verified sender, for example `Srichandrasekharam <orders@your-verified-domain>`.
+   - `BOOK_REQUEST_TO` as a secret or variable containing the private notification inbox address.
 4. Confirm the existing `FEEDBACK_DB` binding is present and redeploy the Pages project.
 
 Purchase requests are sent to **Kartyji@yahoo.com**. Do not add private book PDFs, payment credentials, or the owner's phone number to the public repository. The email provider's API key must remain a Cloudflare secret.
