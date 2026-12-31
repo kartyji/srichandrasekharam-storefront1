@@ -60,18 +60,17 @@ Cloudflare Web Analytics is privacy-focused and can be enabled from the Cloudfla
 4. Never put payment secrets or private PDFs in browser JavaScript or this public repository.
 
 
+
 ## Digital book requests
 
-The book detail dialog includes a **Wish to download and Read** request form. Readers provide a mobile/WhatsApp number and email address; no postal address is collected. Requests are emailed to the bookstore owner and recorded in the private D1 database. The owner contacts the reader with payment options, verifies payment manually, and sends the digital PDF by email. No paperback or automatic payment/PDF delivery is offered.
+The **Wish to download and Read** form uses Web3Forms to email purchase requests directly to the bookstore inbox. Readers provide only a WhatsApp/mobile number and email address; no postal address is collected. The owner replies personally with payment options, verifies payment manually, and sends the digital PDF by email. No paperback or automatic payment/PDF delivery is offered.
 
-### Configure purchase-request notifications
+### Configure Web3Forms
 
-1. Use the existing `FEEDBACK_DB` D1 binding and run `migrations/0002_create_book_requests.sql` in the same database.
-2. Create a Resend account and verify a sender email/domain that you control.
-3. In **Workers & Pages → your Pages project → Settings → Variables and Secrets**, add:
-   - `RESEND_API_KEY` as a secret.
-   - `BOOK_REQUEST_FROM` as a variable containing the verified sender, for example `Srichandrasekharam <orders@your-verified-domain>`.
-   - `BOOK_REQUEST_TO` as a secret or variable containing the private notification inbox address.
-4. Confirm the existing `FEEDBACK_DB` binding is present and redeploy the Pages project.
+1. Create a free form/access key at [Web3Forms](https://web3forms.com/) using the private inbox where you want to receive purchase requests.
+2. Copy the access key supplied by Web3Forms.
+3. In `index.html`, replace `YOUR_WEB3FORMS_ACCESS_KEY` in the hidden `access_key` field with that key. Web3Forms documents this access key as a public form identifier, not a secret API key.
+4. In the Web3Forms dashboard, enable **hCaptcha** for this form. The website includes the Web3Forms hCaptcha widget and checks that it is completed before submission.
+5. Commit the updated `index.html` and redeploy the Cloudflare Pages project.
 
-Purchase requests are sent to **Kartyji@yahoo.com**. Do not add private book PDFs, payment credentials, or the owner's phone number to the public repository. The email provider's API key must remain a Cloudflare secret.
+Web3Forms delivers submissions to the email address associated with the access key. Keep the destination inbox private; do not add the owner's phone number, private book PDFs, or payment credentials to this public repository. The access key can be visible in the browser by design, so enable the service's spam protections and monitor submissions.
