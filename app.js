@@ -94,7 +94,7 @@ document.getElementById("purchase-form").addEventListener("submit",async event=>
   const mobile=String(data.get("mobile")||"").trim();
   const email=String(data.get("email")||"").trim();
   if(!selectedBook){status.textContent="Please select a book again.";return;}
-  if(mobile.replace(/\\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
+  if(mobile.replace(/\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
   submit.disabled=true;
   status.textContent="Sending your request…";
   try{
