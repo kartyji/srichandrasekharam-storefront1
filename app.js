@@ -93,30 +93,42 @@ document.getElementById("purchase-form").addEventListener("submit",async event=>
   const data=new FormData(form);
   const mobile=String(data.get("mobile")||"").trim();
   const email=String(data.get("email")||"").trim();
+  const accessKey=String(data.get("access_key")||"").trim();
+  const captcha=form.querySelector('textarea[name="h-captcha-response"]');
   if(!selectedBook){status.textContent="Please select a book again.";return;}
   if(mobile.replace(/\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Please enter a valid email address.";return;}
+  if(!accessKey||accessKey==="YOUR_WEB3FORMS_ACCESS_KEY"){
+    status.textContent="The request form is being configured. Please try again shortly.";
+    return;
+  }
+  if(!captcha||!captcha.value){
+    status.textContent="Please complete the security check.";
+    return;
+  }
+  data.set("message",[
+    "A new digital book request has been received.",
+    "",
+    "Book: "+selectedBook.title,
+    "Reader WhatsApp / mobile: "+mobile,
+    "Reader email: "+email,
+    "",
+    "Please reply to the reader with payment options. Digital copy only; verify payment manually before sending the PDF."
+  ].join("\n"));
   submit.disabled=true;
   status.textContent="Sending your request…";
   try{
-    const response=await fetch("/api/book-request",{
+    const response=await fetch("https://api.web3forms.com/submit",{
       method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        bookId:selectedBook.id,
-        bookTitle:selectedBook.title,
-        mobile,
-        email,
-        website:String(data.get("website")||"")
-      })
+      body:data
     });
     const result=await response.json().catch(()=>({}));
-    if(!response.ok) throw new Error(result.error||"Request could not be sent.");
+    if(!response.ok||result.success!==true) throw new Error(result.message||"Request could not be sent.");
     form.reset();
-    status.textContent="Thank you. Your request has been sent. We will contact you by email or phone.";
+    if(window.hcaptcha) window.hcaptcha.reset();
+    status.textContent="Thank you. Your request has been emailed to the bookstore. We will contact you with payment options.";
   }catch(error){
-    status.textContent=error.message==="Email notification is not configured."
-      ?"The request service is being configured. Please try again shortly."
-      :"We could not submit your request. Please try again shortly.";
+    status.textContent="We could not submit your request. Please try again shortly.";
   }finally{
     submit.disabled=false;
   }
