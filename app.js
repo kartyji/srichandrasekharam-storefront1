@@ -92,8 +92,8 @@ document.getElementById("purchase-form").addEventListener("submit",event=>{
   const mobile=String(new FormData(form).get("mobile")||"").trim();
   const email=String(new FormData(form).get("email")||"").trim();
   if(!selectedBook){status.textContent="Please select a book again.";return;}
-  if(mobile.replace(/\\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent="Please enter a valid email address.";return;}
+  if(mobile.replace(/\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Please enter a valid email address.";return;}
   const message=[
     "Hello, I am interested in downloading and reading this digital book.",
     "",
@@ -102,7 +102,7 @@ document.getElementById("purchase-form").addEventListener("submit",event=>{
     "My email address: "+email,
     "",
     "Please share the payment options. I understand this is a digital copy."
-  ].join("\\n");
+  ].join("\n");
   const whatsappUrl="https://wa.me/918951199177?text="+encodeURIComponent(message);
   status.textContent="Opening WhatsApp. Please review the message and tap Send to complete your request.";
   window.open(whatsappUrl,"_blank","noopener");
