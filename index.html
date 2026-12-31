@@ -87,7 +87,12 @@
             <input id="purchase-mobile" name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 98765 43210" required>
             <label for="purchase-email">Email address</label>
             <input id="purchase-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
-            <input class="website-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+            <input type="hidden" name="subject" value="New digital book request — Srichandrasekharam">
+            <input type="hidden" name="from_name" value="Srichandrasekharam Bookstore">
+            <input type="hidden" name="message" id="purchase-message">
+            <input type="checkbox" name="botcheck" class="website-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="h-captcha" data-captcha="true"></div>
             <div class="form-actions">
               <button class="feedback-submit" type="submit">Submit request</button>
               <span id="purchase-status" class="feedback-status" role="status" aria-live="polite"></span>
@@ -98,6 +103,7 @@
       </div>
     </div>
   </dialog>
+  <script src="https://web3forms.com/client/script.js" async defer></script>
   <script src="app.js"></script>
 </body>
 </html>
