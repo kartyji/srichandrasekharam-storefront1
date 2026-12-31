@@ -33,7 +33,7 @@ h1{font-size:1.1rem;margin:0}
 #box{background:var(--bg);border:4px solid var(--hal);border-radius:18px;padding:18px;max-width:340px;max-height:90%;overflow:auto}
 #ph{font-size:1.7rem;color:var(--kum);margin:0}
 #go{background:var(--kum);color:var(--bg);font-size:1.4rem;padding:8px 32px}
-#install-note{display:block;font-size:.72rem;line-height:1.2;margin:0 2px 2px;opacity:.82}
+
 </style>
 </head>
 <body>
@@ -47,7 +47,7 @@ h1{font-size:1.1rem;margin:0}
 <button id="hint">Show me one</button>
 <button id="menu">Menu</button>
 <button id="snd">Bell on</button>
-<button id="install-app" hidden>Install for offline japam</button><small id="install-note">Install to use offline and keep your japam count on this device.</small>
+<button id="install-app" hidden>Install app</button>
 <select id="lang" aria-label="Script"><option value="0">हिन्दी</option><option value="1">தமிழ்</option><option value="2">తెలుగు</option><option value="3">ಕನ್ನಡ</option><option value="4">English</option><option value="5">മലയാളം</option><option value="6">বাংলা</option><option value="7">ગુજરાતી</option><option value="8">ਪੰਜਾਬੀ</option><option value="9">ଓଡ଼ିଆ</option></select>
 <select id="mode" aria-label="Hunt"><option value="0">One script</option><option value="1">Many scripts</option></select>
 </div>
@@ -159,45 +159,54 @@ function boot(){Promise.all(IMG.map(i=>i.decode().catch(()=>{}))).then(()=>{star
   if (!installButton) return;
 
   let deferredPrompt = null;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
 
-  if (standalone) {
+  // Never show install UI inside an already-installed app.
+  if (isStandalone()) {
     installButton.hidden = true;
     return;
   }
 
-  // Keep the install entry visible even when the browser does not expose
-  // the native beforeinstallprompt event.
-  installButton.hidden = false;
-
+  // Show the button only when the browser supplies its native install prompt.
+  // No fallback text/button is displayed when installation is unavailable.
+  installButton.hidden = true;
   window.addEventListener('beforeinstallprompt', event => {
+    if (isStandalone()) return;
     event.preventDefault();
     deferredPrompt = event;
     installButton.hidden = false;
   });
 
   installButton.addEventListener('click', async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
+    if (!deferredPrompt || isStandalone()) {
+      installButton.hidden = true;
       return;
     }
 
-    if (isIOS) {
-      alert('To install: open this page in Safari, tap the Share button, then choose “Add to Home Screen”.');
-    } else {
-      alert('To install: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”. If that option is not shown, open this page in Chrome and try again.');
-    }
+    const promptEvent = deferredPrompt;
+    deferredPrompt = null;
+    installButton.hidden = true;
+    promptEvent.prompt();
+    await promptEvent.userChoice;
   });
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
     installButton.hidden = true;
   });
+
+  // Also hide the control if the page changes into standalone display mode.
+  const displayMode = window.matchMedia('(display-mode: standalone)');
+  if (displayMode.addEventListener) {
+    displayMode.addEventListener('change', event => {
+      if (event.matches) {
+        deferredPrompt = null;
+        installButton.hidden = true;
+      }
+    });
+  }
 })();
 </script>
 </body>
