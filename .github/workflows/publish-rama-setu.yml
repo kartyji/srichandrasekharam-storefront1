@@ -29,3 +29,5 @@ jobs:
             git commit -m "Publish Rama Setu Japam PWA"
             git push
           fi
+
+# Trigger workflow after adding the publishing workflow.
