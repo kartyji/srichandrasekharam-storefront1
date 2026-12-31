@@ -12,8 +12,8 @@ export async function onRequestPost({ request, env }) {
   const bookTitle = clean(body.bookTitle, 200);
   const mobile = clean(body.mobile, 30);
   const email = clean(body.email, 254).toLowerCase();
-  if (!bookId || !bookTitle || mobile.replace(/\\D/g, "").length < 8 || mobile.length > 30 ||
-      !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!bookId || !bookTitle || mobile.replace(/\D/g, "").length < 8 || mobile.length > 30 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json({ error: "Please check the book and contact details." }, 400);
   }
 
@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
     "Reader email: " + email,
     "",
     "Please contact the reader with payment options. Verify payment manually before sending the PDF."
-  ].join("\\n");
+  ].join("\n");
 
   try {
     const mailResponse = await fetch("https://api.resend.com/emails", {
