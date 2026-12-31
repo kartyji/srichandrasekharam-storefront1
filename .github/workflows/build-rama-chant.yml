@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/rama-setu-soft-chant
+      - main
     paths:
       - 'rama-setu-japam/rama-chant.js'
       - '.github/workflows/build-rama-chant.yml'
@@ -33,7 +34,8 @@ jobs:
               if '</body>' not in html:
                   raise SystemExit('Could not find the page closing body tag')
               html = html.replace('</body>', tag + '\\n</body>', 1)
-              index.write_text(html, encoding='utf-8')
+          html = html.replace(r'\\n</body>', '\\n</body>')
+          index.write_text(html, encoding='utf-8')
 
           sw = Path('rama-setu-japam/sw.js')
           source = sw.read_text(encoding='utf-8')
