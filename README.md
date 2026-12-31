@@ -63,14 +63,6 @@ Cloudflare Web Analytics is privacy-focused and can be enabled from the Cloudfla
 
 ## Digital book requests
 
-The **Wish to download and Read** form uses Web3Forms to email purchase requests directly to the bookstore inbox. Readers provide only a WhatsApp/mobile number and email address; no postal address is collected. The owner replies personally with payment options, verifies payment manually, and sends the digital PDF by email. No paperback or automatic payment/PDF delivery is offered.
+The **Wish to download and Read** form opens a WhatsApp chat with the bookstore number. The reader enters their WhatsApp/mobile number and email address; the selected book title and those details are placed in a pre-filled message. The reader must review and tap **Send** in WhatsApp. No request is recorded or sent until they do so.
 
-### Configure Web3Forms
-
-1. Create a free form/access key at [Web3Forms](https://web3forms.com/) using the private inbox where you want to receive purchase requests.
-2. Copy the access key supplied by Web3Forms.
-3. In `index.html`, replace `YOUR_WEB3FORMS_ACCESS_KEY` in the hidden `access_key` field with that key. Web3Forms documents this access key as a public form identifier, not a secret API key.
-4. In the Web3Forms dashboard, enable **hCaptcha** for this form. The website includes the Web3Forms hCaptcha widget and checks that it is completed before submission.
-5. Commit the updated `index.html` and redeploy the Cloudflare Pages project.
-
-Web3Forms delivers submissions to the email address associated with the access key. Keep the destination inbox private; do not add the owner's phone number, private book PDFs, or payment credentials to this public repository. The access key can be visible in the browser by design, so enable the service's spam protections and monitor submissions.
+The WhatsApp destination is the owner's existing number. It is not printed on the storefront, but WhatsApp displays the destination number to the reader when the chat opens. WhatsApp click-to-chat does not support masking that number. The flow collects no postal address, uses no Web3Forms, and does not send email notifications automatically. The owner replies personally with payment options, verifies payment manually, and sends the digital PDF by email. No paperback or automatic payment/PDF delivery is offered.
