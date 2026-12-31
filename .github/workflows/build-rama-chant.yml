@@ -33,8 +33,8 @@ jobs:
           if tag not in html:
               if '</body>' not in html:
                   raise SystemExit('Could not find the page closing body tag')
-              html = html.replace('</body>', tag + '\\n</body>', 1)
-          html = html.replace(r'\\n</body>', '\\n</body>')
+              html = html.replace('</body>', tag + chr(10) + '</body>', 1)
+          html = html.replace(chr(92) + 'n</body>', chr(10) + '</body>')
           index.write_text(html, encoding='utf-8')
 
           sw = Path('rama-setu-japam/sw.js')
