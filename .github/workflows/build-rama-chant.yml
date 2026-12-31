@@ -1,57 +1,27 @@
-name: Build Rama Setu soft chant
+name: Validate Rama Setu chant assets
 
 on:
   push:
     branches:
-      - feature/rama-setu-soft-chant
       - main
     paths:
       - 'rama-setu-japam/rama-chant.js'
+      - 'rama-setu-japam/sw.js'
+      - 'rama-setu-japam/Aatma Rama Ananda Ramana.mp3'
       - '.github/workflows/build-rama-chant.yml'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-chant:
+  validate-chant:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate soft Tamil Rama chant
+      - name: Validate app audio and offline cache
         run: |
-          sudo apt-get update
-          sudo apt-get install -y espeak-ng ffmpeg
-          espeak-ng -v ta -s 78 -p 35 -a 75 -g 12 -w /tmp/rama-chant.wav 'ராமா... ராமா... ராமா...'
-          ffmpeg -y -i /tmp/rama-chant.wav -ac 1 -ar 22050 -codec:a libmp3lame -b:a 24k rama-setu-japam/rama-chant.mp3
-      - name: Add chant control and offline cache support
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          index = Path('rama-setu-japam/index.html')
-          html = index.read_text(encoding='utf-8')
-          tag = '<script src="rama-chant.js"></script>'
-          if tag not in html:
-              if '</body>' not in html:
-                  raise SystemExit('Could not find the page closing body tag')
-              html = html.replace('</body>', tag + chr(10) + '</body>', 1)
-          html = html.replace(chr(92) + 'n</body>', chr(10) + '</body>')
-          index.write_text(html, encoding='utf-8')
-
-          sw = Path('rama-setu-japam/sw.js')
-          source = sw.read_text(encoding='utf-8')
-          source = source.replace("const C='setu-v1';", "const C='setu-v2';", 1)
-          old = "['./','index.html','manifest.json','icon-192.png','icon-512.png']"
-          new = "['./','index.html','manifest.json','icon-192.png','icon-512.png','rama-chant.js','rama-chant.mp3']"
-          if old in source:
-              source = source.replace(old, new, 1)
-          elif "'rama-chant.mp3'" not in source:
-              raise SystemExit('Could not find the expected offline cache list')
-          sw.write_text(source, encoding='utf-8')
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rama-setu-japam/index.html rama-setu-japam/sw.js rama-setu-japam/rama-chant.mp3
-          if ! git diff --cached --quiet; then
-            git commit -m "Add soft Rama naamam background chant"
-            git push
-          fi
+          test -f "rama-setu-japam/Aatma Rama Ananda Ramana.mp3"
+          grep -F "Aatma Rama Ananda Ramana.mp3" rama-setu-japam/rama-chant.js
+          grep -F "Aatma%20Rama%20Ananda%20Ramana.mp3" rama-setu-japam/sw.js
+          grep -F "install-app" rama-setu-japam/index.html
