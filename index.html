@@ -79,6 +79,22 @@
         <p id="detail-language" class="detail-language"></p>
         <div class="detail-divider"></div>
         <p id="detail-description" class="detail-note"></p>
+        <div class="purchase-panel">
+          <button id="purchase-open" class="feedback-submit" type="button">Wish to download and Read</button>
+          <form id="purchase-form" class="purchase-form" hidden>
+            <p class="purchase-intro">Request the digital copy. We will contact you with payment details after reviewing your request.</p>
+            <label for="purchase-mobile">WhatsApp / mobile number</label>
+            <input id="purchase-mobile" name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 98765 43210" required>
+            <label for="purchase-email">Email address</label>
+            <input id="purchase-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+            <input class="website-field" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="form-actions">
+              <button class="feedback-submit" type="submit">Submit request</button>
+              <span id="purchase-status" class="feedback-status" role="status" aria-live="polite"></span>
+            </div>
+            <p class="privacy-note">Digital copy only. Your details are used only to respond to this request. No physical address is required.</p>
+          </form>
+        </div>
       </div>
     </div>
   </dialog>
