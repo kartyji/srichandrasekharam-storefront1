@@ -19,7 +19,7 @@
   const chant = new Audio(encodeURI('Aatma Rama Ananda Ramana.mp3'));
   chant.loop = true;
   chant.preload = 'none';
-  chant.volume = 0.10; // Fixed app-level volume: 10%; no in-app volume slider.
+  chant.volume = 0.50; // Fixed app-level volume: 50% of source audio; mute only.
 
   let muted = false;
   const sync = () => {
