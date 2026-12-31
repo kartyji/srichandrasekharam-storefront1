@@ -150,5 +150,6 @@ Promise.race([Promise.all(NAMES.map(n=>document.fonts.load('600 30px '+FONT,n)))
 function boot(){Promise.all(IMG.map(i=>i.decode().catch(()=>{}))).then(()=>{start();intro()})}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
-<script src="rama-chant.js"></script>\n</body>
+<script src="rama-chant.js"></script>
+</body>
 </html>
