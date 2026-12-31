@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Please check the book and contact details." }, 400);
   }
 
-  if (!env.FEEDBACK_DB || !env.RESEND_API_KEY || !env.BOOK_REQUEST_FROM) {
+  if (!env.FEEDBACK_DB || !env.RESEND_API_KEY || !env.BOOK_REQUEST_FROM || !env.BOOK_REQUEST_TO) {
     return json({ error: "Email notification is not configured." }, 503);
   }
 
@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
       },
       body: JSON.stringify({
         from: env.BOOK_REQUEST_FROM,
-        to: ["Kartyji@yahoo.com"],
+        to: [env.BOOK_REQUEST_TO],
         subject: "New digital book request: " + bookTitle,
         text: textBody
       })
