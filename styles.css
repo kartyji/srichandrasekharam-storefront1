@@ -89,3 +89,14 @@ a{color:inherit}
   .book-dialog{padding:34px 22px 26px}.dialog-layout{grid-template-columns:1fr;gap:25px}.dialog-cover{width:min(210px,75%);margin:0 auto}.dialog-copy{text-align:center}.detail-divider{margin:20px auto}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+
+.purchase-panel{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.purchase-panel>button{width:100%;max-width:270px}
+.purchase-form{margin-top:18px}
+.purchase-form[hidden],#purchase-open[hidden]{display:none}
+.purchase-intro{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 16px}
+.purchase-form label{display:block;margin:13px 0 7px;font-size:11px;font-weight:600;color:var(--muted)}
+.purchase-form input:not(.website-field){display:block;width:100%;padding:12px 13px;border:1px solid #d7dfcf;border-radius:2px;background:var(--surface);color:var(--ink);font:13px "DM Sans",Arial,sans-serif;outline:none}
+.purchase-form input:not(.website-field):focus{border-color:#a98a60;box-shadow:0 0 0 2px rgba(152,116,71,.12)}
+@media(max-width:620px){.purchase-panel>button{max-width:none}.purchase-form{text-align:left}}
