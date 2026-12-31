@@ -46,6 +46,7 @@ h1{font-size:1.1rem;margin:0}
 <button id="hint">Show me one</button>
 <button id="menu">Menu</button>
 <button id="snd">Bell on</button>
+<button id="install-app" hidden>Install app</button>
 <select id="lang" aria-label="Script"><option value="0">हिन्दी</option><option value="1">தமிழ்</option><option value="2">తెలుగు</option><option value="3">ಕನ್ನಡ</option><option value="4">English</option><option value="5">മലയാളം</option><option value="6">বাংলা</option><option value="7">ગુજરાતી</option><option value="8">ਪੰਜਾਬੀ</option><option value="9">ଓଡ଼ିଆ</option></select>
 <select id="mode" aria-label="Hunt"><option value="0">One script</option><option value="1">Many scripts</option></select>
 </div>
@@ -151,5 +152,41 @@ function boot(){Promise.all(IMG.map(i=>i.decode().catch(()=>{}))).then(()=>{star
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <script src="rama-chant.js"></script>
+<script>
+(() => {
+  const installButton = document.getElementById('install-app');
+  if (!installButton) return;
+  let deferredPrompt = null;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (standalone) return;
+
+  if (isIOS) {
+    installButton.hidden = false;
+    installButton.addEventListener('click', () => {
+      alert('To install: tap the Share button in Safari, then choose “Add to Home Screen”.');
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installButton.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installButton.hidden = true;
+  });
+})();
+</script>
 </body>
 </html>
