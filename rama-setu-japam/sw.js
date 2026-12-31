@@ -1,4 +1,4 @@
-const CACHE='setu-v6';
+const CACHE='setu-v7';
 const ASSETS=['./','index.html','manifest.json','icon-192.png','icon-512.png','Aatma%20Rama%20Ananda%20Ramana.mp3','rama-chant.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('setu-')&&k!==CACHE)await caches.delete(k);await clients.claim()})()));
