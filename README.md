@@ -58,3 +58,19 @@ Cloudflare Web Analytics is privacy-focused and can be enabled from the Cloudfla
 2. Keep personal UPI details out of this public repository; show payment instructions only at the agreed request stage.
 3. Store original PDFs in private object storage and issue controlled download links only after manual payment verification.
 4. Never put payment secrets or private PDFs in browser JavaScript or this public repository.
+
+
+## Digital book requests
+
+The book detail dialog includes a **Wish to download and Read** request form. Readers provide a mobile/WhatsApp number and email address; no postal address is collected. Requests are emailed to the bookstore owner and recorded in the private D1 database. The owner contacts the reader with payment options, verifies payment manually, and sends the digital PDF by email. No paperback or automatic payment/PDF delivery is offered.
+
+### Configure purchase-request notifications
+
+1. Use the existing `FEEDBACK_DB` D1 binding and run `migrations/0002_create_book_requests.sql` in the same database.
+2. Create a Resend account and verify a sender email/domain that you control.
+3. In **Workers & Pages → your Pages project → Settings → Variables and Secrets**, add:
+   - `RESEND_API_KEY` as a secret.
+   - `BOOK_REQUEST_FROM` as a variable containing the verified sender, for example `Srichandrasekharam <orders@your-verified-domain>`.
+4. Confirm the existing `FEEDBACK_DB` binding is present and redeploy the Pages project.
+
+Purchase requests are sent to **Kartyji@yahoo.com**. Do not add private book PDFs, payment credentials, or the owner's phone number to the public repository. The email provider's API key must remain a Cloudflare secret.
