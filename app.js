@@ -85,55 +85,28 @@ document.getElementById("purchase-open").addEventListener("click",()=>{
   document.getElementById("purchase-mobile").focus();
 });
 
-document.getElementById("purchase-form").addEventListener("submit",async event=>{
+document.getElementById("purchase-form").addEventListener("submit",event=>{
   event.preventDefault();
   const form=event.currentTarget;
   const status=document.getElementById("purchase-status");
-  const submit=form.querySelector('button[type="submit"]');
-  const data=new FormData(form);
-  const mobile=String(data.get("mobile")||"").trim();
-  const email=String(data.get("email")||"").trim();
-  const accessKey=String(data.get("access_key")||"").trim();
-  const captcha=form.querySelector('textarea[name="h-captcha-response"]');
+  const mobile=String(new FormData(form).get("mobile")||"").trim();
+  const email=String(new FormData(form).get("email")||"").trim();
   if(!selectedBook){status.textContent="Please select a book again.";return;}
-  if(mobile.replace(/\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Please enter a valid email address.";return;}
-  if(!accessKey||accessKey==="YOUR_WEB3FORMS_ACCESS_KEY"){
-    status.textContent="The request form is being configured. Please try again shortly.";
-    return;
-  }
-  if(!captcha||!captcha.value){
-    status.textContent="Please complete the security check.";
-    return;
-  }
-  data.set("message",[
-    "A new digital book request has been received.",
+  if(mobile.replace(/\\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent="Please enter a valid email address.";return;}
+  const message=[
+    "Hello, I am interested in downloading and reading this digital book.",
     "",
     "Book: "+selectedBook.title,
-    "Reader WhatsApp / mobile: "+mobile,
-    "Reader email: "+email,
+    "My WhatsApp / mobile number: "+mobile,
+    "My email address: "+email,
     "",
-    "Please reply to the reader with payment options. Digital copy only; verify payment manually before sending the PDF."
-  ].join("\n"));
-  submit.disabled=true;
-  status.textContent="Sending your request…";
-  try{
-    const response=await fetch("https://api.web3forms.com/submit",{
-      method:"POST",
-      body:data
-    });
-    const result=await response.json().catch(()=>({}));
-    if(!response.ok||result.success!==true) throw new Error(result.message||"Request could not be sent.");
-    form.reset();
-    if(window.hcaptcha) window.hcaptcha.reset();
-    status.textContent="Thank you. Your request has been emailed to the bookstore. We will contact you with payment options.";
-  }catch(error){
-    status.textContent="We could not submit your request. Please try again shortly.";
-  }finally{
-    submit.disabled=false;
-  }
+    "Please share the payment options. I understand this is a digital copy."
+  ].join("\\n");
+  const whatsappUrl="https://wa.me/918951199177?text="+encodeURIComponent(message);
+  status.textContent="Opening WhatsApp. Please review the message and tap Send to complete your request.";
+  window.open(whatsappUrl,"_blank","noopener");
 });
-
 document.getElementById("close-dialog").addEventListener("click",()=>bookDialog.close());
 bookDialog.addEventListener("click",event=>{
   if(event.target===bookDialog) bookDialog.close();
