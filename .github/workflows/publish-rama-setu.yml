@@ -4,6 +4,7 @@ on:
     paths:
       - 'rama-setu-japam-app (1).zip'
       - '.github/workflows/publish-rama-setu.yml'
+      - '.github/workflows/rama-setu-trigger.txt'
 permissions:
   contents: write
 jobs:
