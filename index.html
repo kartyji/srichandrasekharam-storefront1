@@ -82,28 +82,21 @@
         <div class="purchase-panel">
           <button id="purchase-open" class="feedback-submit" type="button">Wish to download and Read</button>
           <form id="purchase-form" class="purchase-form" hidden>
-            <p class="purchase-intro">Request the digital copy. We will contact you with payment details after reviewing your request.</p>
+            <p class="purchase-intro">Enter your details and continue to WhatsApp to send your book request. Please tap Send in WhatsApp to complete it.</p>
             <label for="purchase-mobile">WhatsApp / mobile number</label>
             <input id="purchase-mobile" name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 98765 43210" required>
             <label for="purchase-email">Email address</label>
             <input id="purchase-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
-            <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
-            <input type="hidden" name="subject" value="New digital book request — Srichandrasekharam">
-            <input type="hidden" name="from_name" value="Srichandrasekharam Bookstore">
-            <input type="hidden" name="message" id="purchase-message">
-            <input type="checkbox" name="botcheck" class="website-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="h-captcha" data-captcha="true"></div>
             <div class="form-actions">
-              <button class="feedback-submit" type="submit">Submit request</button>
+              <button class="feedback-submit" type="submit">Continue to WhatsApp</button>
               <span id="purchase-status" class="feedback-status" role="status" aria-live="polite"></span>
             </div>
-            <p class="privacy-note">Digital copy only. Your details are used only to respond to this request. No physical address is required.</p>
+            <p class="privacy-note">Digital copy only. Your details are included in your WhatsApp message so we can respond. No physical address is required.</p>
           </form>
         </div>
       </div>
     </div>
   </dialog>
-  <script src="https://web3forms.com/client/script.js" async defer></script>
   <script src="app.js"></script>
 </body>
 </html>
