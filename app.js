@@ -1,5 +1,6 @@
 const grid=document.getElementById("book-grid");
 const bookDialog=document.getElementById("book-dialog");
+let selectedBook=null;
 
 // Add only genuine reader comments here after reviewing them and receiving permission.
 const approvedReflections=[];
@@ -40,6 +41,12 @@ function makeCard(book){
 }
 
 function openBook(book){
+  selectedBook=book;
+  const purchaseForm=document.getElementById("purchase-form");
+  purchaseForm.hidden=true;
+  purchaseForm.reset();
+  document.getElementById("purchase-status").textContent="";
+  document.getElementById("purchase-open").hidden=false;
   document.getElementById("detail-title").textContent=book.title;
   document.getElementById("detail-language").textContent=book.language;
   document.getElementById("detail-description").textContent=book.description || "";
@@ -71,6 +78,49 @@ function renderReflections(){
     container.append(article);
   });
 }
+
+document.getElementById("purchase-open").addEventListener("click",()=>{
+  document.getElementById("purchase-open").hidden=true;
+  document.getElementById("purchase-form").hidden=false;
+  document.getElementById("purchase-mobile").focus();
+});
+
+document.getElementById("purchase-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const status=document.getElementById("purchase-status");
+  const submit=form.querySelector('button[type="submit"]');
+  const data=new FormData(form);
+  const mobile=String(data.get("mobile")||"").trim();
+  const email=String(data.get("email")||"").trim();
+  if(!selectedBook){status.textContent="Please select a book again.";return;}
+  if(mobile.replace(/\\D/g,"").length<8){status.textContent="Please enter a valid mobile number.";return;}
+  submit.disabled=true;
+  status.textContent="Sending your request…";
+  try{
+    const response=await fetch("/api/book-request",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        bookId:selectedBook.id,
+        bookTitle:selectedBook.title,
+        mobile,
+        email,
+        website:String(data.get("website")||"")
+      })
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.error||"Request could not be sent.");
+    form.reset();
+    status.textContent="Thank you. Your request has been sent. We will contact you by email or phone.";
+  }catch(error){
+    status.textContent=error.message==="Email notification is not configured."
+      ?"The request service is being configured. Please try again shortly."
+      :"We could not submit your request. Please try again shortly.";
+  }finally{
+    submit.disabled=false;
+  }
+});
 
 document.getElementById("close-dialog").addEventListener("click",()=>bookDialog.close());
 bookDialog.addEventListener("click",event=>{
