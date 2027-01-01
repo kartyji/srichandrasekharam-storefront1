@@ -128,7 +128,7 @@ let T=0;
 setInterval(()=>{
  if(!$('pop').hidden||document.hidden||!spots.length||spots.every(q=>q.found))return;
  T--;status();
- if(T<=0){const back=S.level>0;pop('⏳ Time over',back?'Go back one level and try again. Your stones stay.':'Try this level again. Your stones stay.',back?'Go back':'Try again',()=>{S.level=Math.max(0,Math.min(S.level,7)-1);S.pic=Math.max(0,(S.pic||0)-1);save();start()})}
+ if(T<=0){if(G())return late();const back=S.level>0;pop('⏳ Time over',back?'Go back one level and try again. Your stones stay.':'Try this level again. Your stones stay.',back?'Go back':'Try again',()=>{S.level=Math.max(0,Math.min(S.level,7)-1);S.pic=Math.max(0,(S.pic||0)-1);save();start()})}
 },1000);
 function won(){
  if(S.total%108==0)pop('Setu complete! 🎉','108 naamam. The bridge to Lanka is built. Jai Shri Ram.','Build again',()=>{S.level=0;S.pic=(S.pic||0)+1;save();start()});
@@ -154,7 +154,9 @@ if(S.stage===undefined)S.stage=Math.min(Math.floor(S.total/108),2);
 const oScene=scene,oHide=hide,oDraw=draw,oStatus=status,oSetu=setu,oClick=c.onclick;
 const GITA=[['2.47', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन । मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि'], ['4.7', 'यदा यदा हि धर्मस्य ग्लानिर्भवति भारत । अभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्'], ['4.8', 'परित्राणाय साधूनां विनाशाय च दुष्कृताम् । धर्मसंस्थापनार्थाय सम्भवामि युगे युगे'], ['9.22', 'अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते । तेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम्'], ['18.66', 'सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज । अहं त्वा सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः'], ['9.26', 'पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति । तदहं भक्त्युपहृतमश्नामि प्रयतात्मनः'], ['6.5', 'उद्धरेदात्मनात्मानं नात्मानमवसादयेत् । आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः'], ['2.22', 'वासांसि जीर्णानि यथा विहाय नवानि गृह्णाति नरोऽपराणि । तथा शरीराणि विहाय जीर्णान्यन्यानि संयाति नवानि देही'], ['2.23', 'नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः । न चैनं क्लेदयन्त्यापो न शोषयति मारुतः'], ['3.21', 'यद्यदाचरति श्रेष्ठस्तत्तदेवेतरो जनः । स यत्प्रमाणं कुरुते लोकस्तदनुवर्तते'], ['2.48', 'योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय । सिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते'], ['2.62', 'ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते । सङ्गात्सञ्जायते कामः कामात्क्रोधोऽभिजायते'], ['2.63', 'क्रोधाद्भवति सम्मोहः सम्मोहात्स्मृतिविभ्रमः । स्मृतिभ्रंशाद् बुद्धिनाशो बुद्धिनाशात्प्रणश्यति'], ['2.27', 'जातस्य हि ध्रुवो मृत्युर्ध्रुवं जन्म मृतस्य च । तस्मादपरिहार्येऽर्थे न त्वं शोचितुमर्हसि'], ['4.39', 'श्रद्धावाँल्लभते ज्ञानं तत्परः संयतेन्द्रियः । ज्ञानं लब्ध्वा परां शान्तिमचिरेणाधिगच्छति'], ['6.6', 'बन्धुरात्मात्मनस्तस्य येनात्मैवात्मना जितः । अनात्मनस्तु शत्रुत्वे वर्तेतात्मैव शत्रुवत्'], ['18.65', 'मन्मना भव मद्भक्तो मद्याजी मां नमस्कुरु । मामेवैष्यसि सत्यं ते प्रतिजाने प्रियोऽसि मे'], ['15.7', 'ममैवांशो जीवलोके जीवभूतः सनातनः । मनःषष्ठानीन्द्रियाणि प्रकृतिस्थानि कर्षति']];
 const G=()=>S.stage==3||S.stage==4,NEED=()=>S.stage==3?10:18,last=()=>(S.verse||0)+1>=NEED();
-const verse=()=>GITA[(S.verse||0)%18],words=()=>verse()[1].split(' ').filter(w=>w!='।'&&w!='॥');
+const verse=()=>{const a=S.stage==4?10:0,n=S.stage==4?18:10;
+ if(!S.ord||S.ord.s!=S.stage){S.ord={s:S.stage,a:[...Array(n).keys()].sort(()=>Math.random()-.5).map(i=>i+a)};save()}
+ return GITA[S.ord.a[(S.verse||0)%n]]},words=()=>verse()[1].split(' ').filter(w=>w!='।'&&w!='॥');
 const dot=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 scene=function(){
  if(S.stage>2)return art(S.stage<5);
@@ -216,20 +218,20 @@ who.placeholder='Your name';share.textContent='Share my blessing';$('go').before
 const ULT='यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः तत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम'.split(' ');
 let picked=[],mix=[...ULT.keys()].sort(()=>Math.random()-.5);
 function arrange(){
- $('st').textContent='Gita 18.78 · tap the words in order';setu();const k=$('key');k.style.fontSize='1rem';
- k.innerHTML='<div style="min-height:3em;color:var(--kum)">'+picked.join(' ')+'</div>'+mix.filter(i=>i>=picked.length).map(i=>`<button data-i="${i}">${ULT[i]}</button>`).join('');
+ $('st').textContent=`Gita 18.78 · tap in order ⏳ ${T}s`;setu();const k=$('key');k.style.fontSize='1rem';
+ k.innerHTML=`<div>Hint: begins ${ULT[0]}, ends ${ULT[ULT.length-1]}</div>`+'<div style="min-height:3em;color:var(--kum)">'+picked.join(' ')+'</div>'+mix.filter(i=>i>=picked.length).map(i=>`<button data-i="${i}">${ULT[i]}</button>`).join('');
 }
 $('key').onclick=e=>{
  const i=e.target.dataset.i;if(S.stage!=5||i===undefined||ULT[i]!=ULT[picked.length])return;
  const j=mix.indexOf(picked.length),m=mix.indexOf(+i);[mix[j],mix[m]]=[mix[m],mix[j]];
  picked.push(ULT[picked.length]);bell();arrange();
- if(picked.length==ULT.length)pop('👑 Ultimate level complete','Jai Shri Krishna. Jai Shri Ram.','Begin a new Setu ▶',()=>{picked=[];S.verse=0;move(0)});
+ if(picked.length==ULT.length)pop('👑 Ultimate level complete',full('18.78',ULT.join(' ')),'Begin a new Setu ▶',()=>{picked=[];S.verse=0;move(0)});
 };
 function move(stage){S.stage=stage;S.level=0;$('key').style.fontSize='';save();start()}
 won=function(){
  who.hidden=share.hidden=true;
  if(G()){const v=(S.verse||0)+1,end=last(),five=S.stage==4;
-  return pop(end?(five?'Viswaroopam revealed 🙏':'The Gita chariot is revealed 🙏'):'Sloka revealed',`Gita ${verse()[0]}.`,end?'Next level ▶':'Next sloka ▶',()=>{S.verse=end?0:v;move(end?S.stage+1:S.stage)})}
+  return pop(end?(five?'Viswaroopam revealed 🙏':'The Gita chariot is revealed 🙏'):'Sloka revealed',full(verse()[0],verse()[1]),end?'Next level ▶':'Next sloka ▶',()=>{S.verse=end?0:v;move(end?S.stage+1:S.stage)})}
  if(S.total%108)return pop(`All ${spots.length} found! 🎉`,`${108-S.total%108} more to finish this level.`,'Next picture ▶',()=>{S.level++;S.pic=(S.pic||0)+1;save();start()});
  if(!S.stage)return pop('Setu complete! 🎉','Promoted to Level 2. Help Hanuman find Sanjeevani.','Go ▶',()=>move(1));
  if(S.stage==1)return pop('Sanjeevani found! 🌿','Promoted to Level 3. Light Ayodhya for Sri Rama.','Go ▶',()=>move(2));
@@ -313,6 +315,58 @@ c.onclick=e=>{
  if(!one())return pClick(e);
  const t=S.total;pClick(e);S.extra=(S.extra||0)+S.total-t;S.total=t;save();
 };
+</script>
+<script>
+GITA.push(...`2.20|न जायते म्रियते वा कदाचिन्नायं भूत्वा भविता वा न भूयः । अजो नित्यः शाश्वतोऽयं पुराणो न हन्यते हन्यमाने शरीरे
+2.14|मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः । आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत
+3.19|तस्मादसक्तः सततं कार्यं कर्म समाचर । असक्तो ह्याचरन्कर्म परमाप्नोति पूरुषः
+3.35|श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् । स्वधर्मे निधनं श्रेयः परधर्मो भयावहः
+4.11|ये यथा मां प्रपद्यन्ते तांस्तथैव भजाम्यहम् । मम वर्त्मानुवर्तन्ते मनुष्याः पार्थ सर्वशः
+4.34|तद्विद्धि प्रणिपातेन परिप्रश्नेन सेवया । उपदेक्ष्यन्ति ते ज्ञानं ज्ञानिनस्तत्त्वदर्शिनः
+5.18|विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि । शुनि चैव श्वपाके च पण्डिताः समदर्शिनः
+6.17|युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु । युक्तस्वप्नावबोधस्य योगो भवति दुःखहा
+7.7|मत्तः परतरं नान्यत्किञ्चिदस्ति धनञ्जय । मयि सर्वमिदं प्रोतं सूत्रे मणिगणा इव
+10.20|अहमात्मा गुडाकेश सर्वभूताशयस्थितः । अहमादिश्च मध्यं च भूतानामन्त एव च`.split('\n').map(l=>l.split('|')));
+const M={
+'2.47':'Your right is to the work alone, never to its fruits. Do not act for reward, nor cling to doing nothing.',
+'4.7':'Whenever dharma declines and adharma rises, I bring Myself forth.',
+'4.8':'To protect the good, to end wrongdoing and to restore dharma, I appear age after age.',
+'9.22':'Those who think of Me with undivided devotion, I provide what they lack and guard what they have.',
+'18.66':'Give up all other supports and take refuge in Me alone. I will free you from all sins; do not grieve.',
+'9.26':'A leaf, a flower, a fruit or water, offered with devotion by a pure heart, I gladly accept.',
+'6.5':'Lift yourself by your own self; do not let yourself sink. You are your own friend, and your own enemy.',
+'2.22':'As one casts off worn clothes for new ones, the soul leaves worn bodies and takes new ones.',
+'2.23':'Weapons cannot cut the soul, fire cannot burn it, water cannot wet it, wind cannot dry it.',
+'3.21':'Whatever a great person does, others follow. The standard they set, the world adopts.',
+'2.48':'Steady in yoga, do your work without attachment, even-minded in success and failure. That evenness is yoga.',
+'2.62':'Dwelling on sense objects breeds attachment; attachment breeds desire; desire breeds anger.',
+'2.63':'Anger brings delusion, delusion clouds memory, lost memory ruins judgement, and then one is lost.',
+'2.27':'Death is certain for the born, and birth for the dead. So do not grieve over what cannot be avoided.',
+'4.39':'One with faith, devotion and self-control gains knowledge, and soon finds supreme peace.',
+'6.6':'For one who has mastered the mind, it is a friend. For one who has not, it acts as an enemy.',
+'18.65':'Fix your mind on Me, be devoted to Me, worship Me, bow to Me. You will come to Me; I promise, for you are dear.',
+'15.7':'The living soul is an eternal part of Me. It draws to itself the mind and the five senses.',
+'2.20':'The soul is never born and never dies. Unborn, eternal and ancient, it is not slain when the body is.',
+'2.14':'Heat and cold, pleasure and pain come from the senses. They come and go; bear them patiently.',
+'3.19':'So always do your duty without attachment. Working this way, one reaches the Highest.',
+'3.35':'Better your own duty done imperfectly than another’s done well.',
+'4.11':'In whatever way people approach Me, in that way I receive them. All follow My path.',
+'4.34':'Learn the truth by bowing, asking sincerely and serving. The wise who have seen it will teach you.',
+'5.18':'The wise see with an equal eye a learned and humble brahmin, a cow, an elephant, a dog and an outcaste.',
+'6.17':'For one moderate in food, rest, work, sleep and waking, yoga removes sorrow.',
+'7.7':'There is nothing higher than Me. All this is strung on Me like gems on a thread.',
+'10.20':'I am the Self seated in the hearts of all beings: their beginning, middle and end.',
+'18.78':'Where there is Krishna, Lord of Yoga, and Arjuna the archer, there are fortune, victory, prosperity and justice.'};
+$('pt').style.whiteSpace='pre-line';
+const full=(r,t)=>`${t} ॥\n\nGita ${r}: ${M[r]}`;
+const late=()=>pop('⏳ Time over',full(verse()[0],verse()[1]),'Try again ▶',()=>start());
+const uStart=start;
+start=function(){uStart();if(S.stage==5){picked=[];T=120;arrange()}};
+setInterval(()=>{
+ if(S.stage!=5||!$('pop').hidden||document.hidden||picked.length>=ULT.length)return;
+ T--;arrange();
+ if(T<=0)pop('⏳ Time over',full('18.78',ULT.join(' ')),'Try again ▶',()=>start());
+},1000);
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 <script src="rama-chant.js"></script>
