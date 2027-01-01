@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - 'rama-setu-japam-app (4).zip'
-      - '.github/workflows/upgrade-rama-setu.yml'
 
 permissions:
   contents: write
