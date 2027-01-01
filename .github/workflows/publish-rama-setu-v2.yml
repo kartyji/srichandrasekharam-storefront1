@@ -78,7 +78,7 @@ jobs:
           p = Path('rama-setu-japam-v2/index.html')
           s = p.read_text(encoding='utf-8')
           if 'rama-chant.js' not in s:
-              s = s.replace('</body>', '<script src="rama-chant.js"></script>\\n</body>')
+              s = s.replace('</body>', '<script src="rama-chant.js"></script>' + chr(10) + '</body>')
           p.write_text(s, encoding='utf-8')
           p = Path('rama-setu-japam-v2/manifest.json')
           s = p.read_text(encoding='utf-8').replace('"name": "Rama Setu Japam"', '"name": "Rama Setu Japam - Version 2"').replace('"short_name": "Rama Setu"', '"short_name": "Rama Setu 2"')
