@@ -1,0 +1,132 @@
+name: Upgrade Rama Setu Japam in place
+
+on:
+  push:
+    paths:
+      - 'rama-setu-japam-app (4).zip'
+      - '.github/workflows/upgrade-rama-setu.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the existing site
+        uses: actions/checkout@v4
+
+      - name: Extract and validate the new game
+        run: |
+          mkdir -p /tmp/rama-setu-upgrade
+          unzip -q "rama-setu-japam-app (4).zip" -d /tmp/rama-setu-upgrade
+          test -s /tmp/rama-setu-upgrade/rama-setu-japam/index.html
+          test -s /tmp/rama-setu-upgrade/rama-setu-japam/manifest.json
+          test -s /tmp/rama-setu-upgrade/rama-setu-japam/sw.js
+
+      - name: Preserve chant, retain player progress, and prepare in-place update
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re, shutil
+
+          root = Path.cwd()
+          live = root / "rama-setu-japam"
+          incoming = Path("/tmp/rama-setu-upgrade/rama-setu-japam")
+          if not (live / "Aatma Rama Ananda Ramana.mp3").is_file():
+              raise SystemExit("Existing Rama chant audio is missing; refusing to replace the live app.")
+          chant_audio = live / "Aatma Rama Ananda Ramana.mp3"
+          chant_js = live / "rama-chant.js"
+          if not chant_js.is_file():
+              raise SystemExit("Existing chant controller is missing; refusing to replace the live app.")
+          audio_tmp = Path("/tmp/Aatma Rama Ananda Ramana.mp3")
+          js_tmp = Path("/tmp/rama-chant.js")
+          shutil.copy2(chant_audio, audio_tmp)
+          shutil.copy2(chant_js, js_tmp)
+
+          html = (incoming / "index.html").read_text(encoding="utf-8")
+          if "localStorage.getItem('japam')" not in html and 'localStorage.getItem("japam")' not in html:
+              raise SystemExit("The new app no longer reads the existing japam save key; refusing upgrade.")
+          if "localStorage.setItem('japam'" not in html and 'localStorage.setItem("japam"' not in html:
+              raise SystemExit("The new app no longer writes the existing japam save key; refusing upgrade.")
+          if not re.search(r'<script[^>]+src=["\\']rama-chant\\.js["\\']', html, re.I):
+              html = re.sub(r'</body>', '<script src="rama-chant.js"></script>\\n</body>', html, count=1, flags=re.I)
+          if "rama-chant.js" not in html:
+              raise SystemExit("Could not attach the chant controller to the updated app.")
+          (incoming / "index.html").write_text(html, encoding="utf-8")
+
+          shutil.rmtree(live)
+          shutil.copytree(incoming, live)
+          shutil.copy2(audio_tmp, live / audio_tmp.name)
+
+          chant_code = r'''(() => {
+            const oldBell = document.getElementById('snd');
+            if (oldBell) {
+              // Turn off the original bell before hiding its control.
+              if (/bell\\s+on/i.test(oldBell.textContent || '')) oldBell.click();
+              oldBell.hidden = true;
+            }
+
+            const controls = oldBell && oldBell.parentElement;
+            const button = document.createElement('button');
+            button.id = 'chant-mute';
+            button.type = 'button';
+            button.textContent = 'Mute chant';
+            button.setAttribute('aria-pressed', 'false');
+            button.setAttribute('aria-label', 'Mute or unmute the soft Rama chant');
+            button.title = 'Mute or unmute background chant';
+            if (controls) controls.appendChild(button);
+
+            const chant = new Audio('./Aatma%20Rama%20Ananda%20Ramana.mp3');
+            chant.loop = true;
+            chant.preload = 'none';
+            chant.volume = 0.20;
+            let muted = false;
+            const sync = () => {
+              button.textContent = muted ? 'Unmute chant' : 'Mute chant';
+              button.setAttribute('aria-pressed', String(muted));
+              chant.muted = muted;
+            };
+            button.addEventListener('click', () => { muted = !muted; sync(); });
+            const startButton = document.getElementById('go');
+            if (startButton) startButton.addEventListener('click', () => {
+              if ((startButton.textContent || '').trim().toLowerCase() === 'start') {
+                chant.play().catch(() => {});
+              }
+            });
+            document.addEventListener('visibilitychange', () => {
+              if (document.hidden) chant.pause();
+            });
+            sync();
+          })();'''
+          (live / "rama-chant.js").write_text(chant_code + "\\n", encoding="utf-8")
+
+          sw = """const CACHE='setu-v9';
+          const ASSETS=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png','Aatma%20Rama%20Ananda%20Ramana.mp3','rama-chant.js'];
+          self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
+          self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('setu-')&&k!==CACHE)await caches.delete(k);await clients.claim()})()));
+          self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))});
+          """
+          (live / "sw.js").write_text(sw, encoding="utf-8")
+
+          # Final integrity checks: saved-data key, chant script, and fresh cache namespace.
+          final_html = (live / "index.html").read_text(encoding="utf-8")
+          final_sw = (live / "sw.js").read_text(encoding="utf-8")
+          assert "localStorage.getItem('japam')" in final_html
+          assert "rama-chant.js" in final_html
+          assert "setu-v9" in final_sw
+          assert (live / "Aatma Rama Ananda Ramana.mp3").stat().st_size > 100000
+          print("Upgrade files prepared; existing japam save key and Rama chant retained.")
+          PY
+
+      - name: Commit the in-place upgrade
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rama-setu-japam
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "Upgrade Rama Setu Japam in place and preserve chant"
+            git push
+          fi
