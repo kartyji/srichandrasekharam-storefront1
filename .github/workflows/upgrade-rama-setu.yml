@@ -49,8 +49,8 @@ jobs:
               raise SystemExit("The new app no longer reads the existing japam save key; refusing upgrade.")
           if "localStorage.setItem('japam'" not in html and 'localStorage.setItem("japam"' not in html:
               raise SystemExit("The new app no longer writes the existing japam save key; refusing upgrade.")
-          if not re.search(r'<script[^>]+src=["\\']rama-chant\\.js["\\']', html, re.I):
-              html = re.sub(r'</body>', '<script src="rama-chant.js"></script>\\n</body>', html, count=1, flags=re.I)
+          if not re.search(r"<script[^>]+src=['\"]rama-chant\.js['\"]", html, re.I):
+              html = re.sub(r'</body>', '<script src="rama-chant.js"></script>\n</body>', html, count=1, flags=re.I)
           if "rama-chant.js" not in html:
               raise SystemExit("Could not attach the chant controller to the updated app.")
           (incoming / "index.html").write_text(html, encoding="utf-8")
@@ -63,7 +63,7 @@ jobs:
             const oldBell = document.getElementById('snd');
             if (oldBell) {
               // Turn off the original bell before hiding its control.
-              if (/bell\\s+on/i.test(oldBell.textContent || '')) oldBell.click();
+              if (/bell\s+on/i.test(oldBell.textContent || '')) oldBell.click();
               oldBell.hidden = true;
             }
 
@@ -99,7 +99,7 @@ jobs:
             });
             sync();
           })();'''
-          (live / "rama-chant.js").write_text(chant_code + "\\n", encoding="utf-8")
+          (live / "rama-chant.js").write_text(chant_code + "\n", encoding="utf-8")
 
           sw = """const CACHE='setu-v9';
           const ASSETS=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png','Aatma%20Rama%20Ananda%20Ramana.mp3','rama-chant.js'];
