@@ -3,7 +3,8 @@ name: Upgrade Rama Setu Japam in place
 on:
   push:
     paths:
-      - 'rama-setu-japam-app (4).zip'
+      - 'rama-setu-japam-app (5).zip'
+      - '.github/workflows/upgrade-rama-setu.yml'
 
 permissions:
   contents: write
@@ -18,7 +19,7 @@ jobs:
       - name: Extract and validate the new game
         run: |
           mkdir -p /tmp/rama-setu-upgrade
-          unzip -q "rama-setu-japam-app (4).zip" -d /tmp/rama-setu-upgrade
+          unzip -q "rama-setu-japam-app (5).zip" -d /tmp/rama-setu-upgrade
           test -s /tmp/rama-setu-upgrade/rama-setu-japam/index.html
           test -s /tmp/rama-setu-upgrade/rama-setu-japam/manifest.json
           test -s /tmp/rama-setu-upgrade/rama-setu-japam/sw.js
