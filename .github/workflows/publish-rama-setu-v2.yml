@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - 'rama-setu-japam-app (2).zip'
-      - '.github/workflows/publish-rama-setu-v2.yml'
 permissions:
   contents: write
 jobs:
